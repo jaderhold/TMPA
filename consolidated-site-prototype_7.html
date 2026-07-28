@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consolidated site prototype — Texas impaired driving training programs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Montserrat:wght@400;500;600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Design tokens read directly from texasdre.org (Astra + Elementor) */
+:root{
+  --navy:#16163F;        /* section bg, h2 color, button text */
+  --navy-h3:#211F40;     /* h3 color */
+  --tan:#D3BE90;         /* primary button bg, accent */
+  --tan-dk:#B99F68;
+  --body:#4B4F58;        /* body copy */
+  --gray:#F5F5F5;        /* Astra global color 4 */
+  --line:#E5E5E5;        /* Astra global color 6 */
+  --white:#fff;
+  --display:Merriweather,Georgia,serif;
+  --sub:Montserrat,'Helvetica Neue',Arial,sans-serif;
+  --sans:'Open Sans',Helvetica,Arial,sans-serif;
+  --wrap:1200px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);font-size:15px;line-height:1.65;color:var(--body);background:var(--white);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--navy);text-decoration:none}
+a:hover{color:var(--tan-dk)}
+h1,h2{font-family:var(--display);color:var(--navy);text-transform:capitalize;margin:0 0 .4em}
+h1{font-size:52px;font-weight:300;line-height:1.2}
+h2{font-size:40px;font-weight:300;line-height:1.4}
+h3,h4{font-family:var(--sub);color:var(--navy-h3);text-transform:capitalize;margin:0 0 .5em}
+h3{font-size:20px;font-weight:600;line-height:1.3}
+h4{font-size:15px;font-weight:600;letter-spacing:.02em}
+p{margin:0 0 1.2em}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.skip{position:absolute;left:-9999px;background:var(--navy);color:#fff;padding:10px 16px;z-index:200}
+.skip:focus{left:0}
+.eyebrow{font-family:var(--sub);font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--tan-dk);margin-bottom:14px}
+.dark .eyebrow{color:var(--tan)}
+
+/* prototype notice */
+.proto-bar{background:#3A2E00;color:#FFE9A8;font-size:13px;padding:8px 20px;text-align:center}
+.proto-bar strong{color:#fff}
+
+/* header: 25px navy stripe + white logo/nav row, static (matches live site) */
+.topstripe{background:var(--navy);height:25px}
+.masthead{background:var(--white);border-bottom:1px solid var(--line);position:relative;z-index:100}
+.masthead .wrap{display:flex;align-items:center;gap:30px;min-height:127px;padding-top:12px;padding-bottom:12px}
+.brand{display:block;flex-shrink:0}
+.logo-lock{width:170px}
+.tbd{background:var(--navy);color:var(--tan);font-family:var(--sub);font-size:9px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;text-align:center;padding:4px 3px;margin-top:5px}
+.navtoggle{display:none;margin-left:auto;background:var(--navy);color:var(--tan);border:0;font-family:var(--sub);font-size:14px;padding:11px 16px;cursor:pointer;text-transform:capitalize}
+nav.main{margin-left:auto}
+nav.main > ul{list-style:none;margin:0;padding:0;display:flex;align-items:center}
+nav.main li{position:relative}
+nav.main > ul > li > a{display:block;font-family:var(--sub);font-size:16px;font-weight:400;text-transform:capitalize;color:var(--navy);padding:14px 14px}
+nav.main > ul > li > a:hover{color:var(--tan-dk)}
+nav.main > ul > li > a[aria-current="true"]{color:var(--tan-dk);box-shadow:inset 0 -3px 0 var(--tan)}
+nav.main .has-sub > a::after{content:"";display:inline-block;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-left:8px;vertical-align:2px;transition:transform .15s ease}
+nav.main .has-sub:hover > a::after,nav.main .has-sub.open > a::after{transform:rotate(-135deg)}
+nav.main ul.sub{list-style:none;margin:0;padding:6px 0;display:none;position:absolute;top:100%;left:0;min-width:255px;background:var(--navy);box-shadow:0 12px 30px rgba(22,22,63,.22);z-index:200}
+nav.main ul.sub li{position:static}
+nav.main ul.sub li a{display:block;padding:10px 20px;font-family:var(--sub);font-size:15px;color:#DEDEEA;white-space:nowrap}
+nav.main ul.sub li a:hover{background:#22224F;color:var(--tan)}
+nav.main ul.sub li.divider{border-top:1px solid #2E2E5C;margin:6px 0;height:0}
+nav.main li.has-sub:hover > ul.sub,
+nav.main li.has-sub:focus-within > ul.sub,
+nav.main li.has-sub.open > ul.sub{display:block}
+nav.main li.has-sub > ul.sub::before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px}
+.nav-cta{background:var(--tan);color:var(--navy)!important;font-family:var(--sub);font-size:16px;padding:13px 22px!important;margin-left:12px}
+.nav-cta:hover{background:var(--tan-dk);color:var(--navy)!important}
+
+/* buttons: tan bg, navy text, zero radius, 15px 30px (from live site) */
+.btn{display:inline-block;font-family:var(--sub);font-size:16px;font-weight:400;text-transform:capitalize;padding:15px 30px;border:1px solid var(--tan);background:var(--tan);color:var(--navy);cursor:pointer;border-radius:0;text-align:center}
+.btn:hover{background:var(--tan-dk);border-color:var(--tan-dk);color:var(--navy)}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:var(--tan)}
+.btn.navy:hover{background:#22224F;color:var(--tan)}
+.btn.ghost{background:transparent;border-color:var(--navy);color:var(--navy)}
+.btn.ghost:hover{background:var(--navy);color:var(--tan)}
+.btn.onnavy{background:transparent;border-color:var(--tan);color:var(--tan)}
+.btn.onnavy:hover{background:var(--tan);color:var(--navy)}
+.btn.sm{font-size:14px;padding:9px 18px}
+
+/* hero: big light-weight Merriweather over navy, matching live treatment */
+.hero{background:var(--navy);color:#DEDEEA;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(115deg,rgba(211,190,144,.10) 0%,rgba(22,22,63,0) 55%);}
+.hero .wrap{padding:88px 20px 82px;position:relative;z-index:2}
+.hero h1{color:#fff;font-size:66px;font-weight:300;line-height:1.18;max-width:19ch;margin-bottom:.35em}
+.hero p.lede{font-family:var(--sans);font-size:18px;color:#C6C6DA;max-width:58ch}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+
+/* sections */
+section.band{padding:76px 0}
+section.band.tint{background:var(--gray)}
+section.band.dark{background:var(--navy);color:#C6C6DA}
+section.band.dark h1,section.band.dark h2{color:#fff}
+section.band.dark h3,section.band.dark h4{color:var(--tan)}
+section.band.dark a:not(.btn){color:var(--tan)}
+.sec-head{max-width:70ch;margin-bottom:42px}
+.grid{display:grid;gap:26px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.narrow{max-width:820px}
+
+/* cards */
+.card{background:var(--white);border:1px solid var(--line);padding:28px}
+.tint .card{background:var(--white)}
+.card .who{font-family:var(--sub);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--tan-dk);margin-bottom:12px}
+.card .full{font-family:var(--sans);font-size:13px;color:#7A7E88;margin:-4px 0 12px}
+.card p{font-size:15px}
+.card.prog{border-top:4px solid var(--tan)}
+
+/* stat strip */
+.strip{background:var(--navy)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:34px 20px}
+.stat .n{font-family:var(--display);font-size:44px;font-weight:300;color:var(--tan);line-height:1}
+.stat .l{font-family:var(--sub);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#A9A9C4;margin-top:10px}
+
+/* page header */
+.pagehead{background:var(--navy);color:#C6C6DA;padding:62px 0 56px}
+.pagehead h1{color:#fff;font-size:52px}
+.pagehead p{max-width:66ch;margin:0;font-size:17px;color:#C6C6DA}
+.crumbs{font-family:var(--sub);font-size:13px;color:#9494B4;margin-bottom:16px}
+.crumbs a{color:var(--tan)}
+
+.prose{max-width:820px}
+.prose h2{margin-top:1.5em;font-size:34px}
+.prose h2:first-child{margin-top:0}
+.prose ul{padding-left:22px}
+.prose li{margin-bottom:.5em}
+.callout{border-left:4px solid var(--tan);background:var(--gray);padding:22px 26px;margin:30px 0}
+.callout p:last-child{margin-bottom:0}
+
+/* program logo placeholder */
+.proglogo{border:1px solid var(--line);background:#fff;padding:26px 24px;margin-bottom:30px;display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.proglogo img{max-height:150px;width:auto;flex-shrink:0}
+.proglogo.wide img{max-height:88px;max-width:100%}
+.proglogo .cap{flex:1;min-width:220px}
+.proglogo .cap strong{display:block;font-family:var(--sub);font-size:15px;font-weight:600;color:var(--navy-h3);margin-bottom:5px}
+.proglogo .cap span{font-size:13px;color:#7A7E88;line-height:1.55;display:block}
+.proglogo .miss{border:2px dashed #C9C9D6;background:repeating-linear-gradient(45deg,#FAFAFA 0 8px,#F2F2F2 8px 16px);padding:26px 20px;text-align:center;font-family:var(--sub);font-size:15px;font-weight:600;color:var(--navy);flex:1;min-width:220px}
+.logo-inline{height:52px;width:auto;flex-shrink:0}
+
+/* tables */
+table.data{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+table.data th{background:var(--navy);color:var(--tan);font-family:var(--sub);font-size:14px;font-weight:500;text-transform:capitalize;text-align:left;padding:14px}
+table.data td{border-bottom:1px solid var(--line);padding:14px;vertical-align:top}
+table.data tr:nth-child(even) td{background:#FAFAFA}
+
+/* filters */
+.filterbar{background:var(--white);border:1px solid var(--line);padding:20px;margin-bottom:30px}
+.filterbar .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-family:var(--sub);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#7A7E88}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{font-family:var(--sans);font-size:15px;padding:11px 13px;border:1px solid #CFCFD8;border-radius:0;background:#fff;color:var(--navy)}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);outline:2px solid rgba(22,22,63,.18)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.chip{font-family:var(--sub);font-size:14px;padding:8px 16px;border:1px solid #CFCFD8;background:#fff;color:var(--body);cursor:pointer;border-radius:0;text-transform:capitalize}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--tan)}
+.viewtoggle{display:flex;margin-left:auto;border:1px solid #CFCFD8}
+.viewtoggle button{border:0;background:#fff;padding:11px 18px;font-family:var(--sub);font-size:14px;cursor:pointer;color:var(--body);text-transform:capitalize}
+.viewtoggle button[aria-pressed="true"]{background:var(--navy);color:var(--tan)}
+
+/* calendar */
+.calhead{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.calhead h3{margin:0;font-family:var(--display);font-weight:300;font-size:30px;color:var(--navy)}
+.calnav{display:flex;gap:6px;margin-left:auto}
+.calnav button{border:1px solid #CFCFD8;background:#fff;min-width:42px;height:42px;font-family:var(--sub);font-size:15px;cursor:pointer;color:var(--navy);padding:0 12px}
+.calnav button:hover{background:var(--navy);color:var(--tan)}
+.cal{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;border:1px solid var(--line)}
+.cal th{background:var(--gray);color:var(--navy);font-family:var(--sub);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:10px 6px;border:1px solid var(--line)}
+.cal td{border:1px solid var(--line);height:110px;vertical-align:top;padding:5px;font-size:13px}
+.cal td.out{background:#FBFBFB}
+.cal .dn{font-family:var(--sub);color:#8C8C9C;font-size:13px;display:block;margin-bottom:4px}
+.cal td.today .dn{background:var(--navy);color:var(--tan);padding:1px 7px;display:inline-block}
+.ev{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--navy);background:var(--gray);color:var(--navy);padding:4px 6px;margin-bottom:3px;font-family:var(--sans);font-size:11px;line-height:1.3;cursor:pointer}
+.ev:hover{background:#EAEAEF}
+.ev.p-sfst{border-left-color:#16163F;background:#EDEDF3;color:#16163F}
+.ev.p-aride{border-left-color:#5E6B4F;background:#EDF1E8;color:#3C462F}
+.ev.p-dre{border-left-color:#8A6A3B;background:#F7F1E5;color:#5E4720}
+.ev.p-ditep{border-left-color:#6B4A57;background:#F5ECEF;color:#4A2F39}
+.ev.p-friday{border-left-color:#3F5A73;background:#EBF0F5;color:#26394A}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:#7A7E88}
+.legend span{display:flex;align-items:center;gap:7px}
+.sw{width:14px;height:14px;display:inline-block;border-left:3px solid}
+
+/* event list */
+.evlist{border:1px solid var(--line);background:#fff}
+.evrow{display:grid;grid-template-columns:100px 1fr auto;gap:22px;padding:20px;border-bottom:1px solid var(--line);align-items:center}
+.evrow:last-child{border-bottom:0}
+.evrow:hover{background:#FAFAFA}
+.datebox{border:1px solid var(--line);border-top:3px solid var(--tan);text-align:center;padding:9px 4px}
+.datebox .m{font-family:var(--sub);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tan-dk)}
+.datebox .d{font-family:var(--display);font-size:30px;font-weight:300;color:var(--navy);line-height:1.1}
+.datebox .y{font-size:11px;color:#8C8C9C}
+.evrow h3{font-size:17px;margin-bottom:.2em}
+.evmeta{font-size:14px;color:#7A7E88}
+.evmeta b{color:var(--body);font-weight:600}
+.tag{display:inline-block;font-family:var(--sub);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:var(--gray);color:var(--navy);padding:4px 10px;border:1px solid var(--line)}
+.tag.tanned{background:#F7F1E3;border-color:#E6D8B8;color:#6B5423}
+.seats{font-family:var(--sub);font-size:13px;font-weight:600}
+.seats.ok{color:#3C6B4F}
+.seats.low{color:#8A5A1B}
+.seats.full{color:#8A2B2B}
+.empty{padding:48px 20px;text-align:center;color:#7A7E88;border:1px dashed var(--line);background:#fff}
+
+/* forms */
+form.mock{background:#fff;border:1px solid var(--line);border-top:4px solid var(--tan);padding:32px}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.fgrid .wide{grid-column:1/-1}
+.fld{display:flex;flex-direction:column;gap:7px}
+.fld label{font-family:var(--sub);font-size:14px;font-weight:600;color:var(--navy-h3)}
+.fld .hint{font-size:13px;color:#8C8C9C}
+.req{color:#8A2B2B}
+fieldset{border:1px solid var(--line);padding:22px;margin:0 0 22px}
+legend{font-family:var(--sub);font-size:14px;font-weight:600;text-transform:capitalize;color:var(--navy);padding:0 10px}
+.checks{display:flex;flex-direction:column;gap:10px}
+.checks label{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.formfoot{display:flex;gap:16px;align-items:center;margin-top:24px;padding-top:22px;border-top:1px solid var(--line);flex-wrap:wrap}
+.formfoot .note{font-size:13px;color:#8C8C9C}
+
+/* info bar (replaces sidebar — live site has no sidebar) */
+.infobar{background:#fff;border:1px solid var(--line);border-top:4px solid var(--tan);padding:26px;margin-bottom:34px}
+.infogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 30px;margin-top:18px}
+.infogrid h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8C8C9C;margin-bottom:5px}
+.infogrid p{margin:0;font-size:15px;color:var(--navy-h3)}
+
+/* people */
+.person{background:#fff;border:1px solid var(--line);padding:24px;display:flex;gap:20px;align-items:flex-start}
+.avatar{width:96px;height:112px;background:var(--gray);border:1px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:300;color:var(--navy);font-size:24px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.verify{display:inline-block;font-family:var(--sub);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:#FFF4D6;border:1px solid #E8D9A0;color:#6B5423;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.person h3{font-size:17px;margin-bottom:.1em}
+.person .role{font-family:var(--sub);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tan-dk)}
+.person .meta{font-size:14px;color:#7A7E88;margin-top:8px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(22,22,63,.7);display:none;align-items:flex-start;justify-content:center;padding:40px 20px;z-index:300;overflow:auto}
+.modal.open{display:flex}
+.modal .box{background:#fff;max-width:680px;width:100%;border-top:5px solid var(--tan)}
+.modal .mh{display:flex;align-items:flex-start;gap:16px;padding:24px 28px;border-bottom:1px solid var(--line)}
+.modal .mh h3{margin:0;font-family:var(--display);font-weight:300;font-size:26px;color:var(--navy)}
+.modal .mb{padding:26px 28px}
+.modal .x{margin-left:auto;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:#8C8C9C}
+
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(150%);background:var(--navy);color:var(--tan);padding:15px 24px;font-size:15px;z-index:400;transition:transform .28s ease;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* footer */
+footer.site{background:var(--navy);color:#A9A9C4;padding:60px 0 0;font-size:15px}
+footer.site h4{color:var(--tan);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+footer.site a{color:#DEDEEA}
+footer.site a:hover{color:var(--tan)}
+footer.site .cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:40px;padding-bottom:46px}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin-bottom:.55em}
+footer.site .flogo{width:160px;background:#fff;padding:12px}
+footer.site .legal{border-top:1px solid #2E2E5C;padding:20px 0;font-size:13px;display:flex;gap:20px;flex-wrap:wrap}
+footer.site .legal .sp{margin-left:auto}
+
+@media (max-width:1000px){
+  .g4,.g3{grid-template-columns:repeat(2,1fr)}
+  .strip .wrap{grid-template-columns:repeat(2,1fr)}
+  .infogrid{grid-template-columns:repeat(2,1fr)}
+  footer.site .cols{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:40px}.hero h1{font-size:44px}.pagehead h1{font-size:38px}h2{font-size:32px}
+}
+@media (max-width:820px){
+  .navtoggle{display:block}
+  nav.main{display:none;width:100%;order:5;margin-left:0;padding-bottom:10px}
+  nav.main.open{display:block}
+  nav.main > ul{flex-direction:column;align-items:stretch}
+  nav.main > ul > li > a{border-bottom:1px solid var(--line);padding:14px 2px}
+  nav.main ul.sub{position:static;display:block;background:var(--gray);margin:0 0 10px 14px;min-width:0;box-shadow:none;padding:4px 0}
+  nav.main ul.sub li a{color:var(--navy);white-space:normal;padding:9px 16px}
+  nav.main ul.sub li.divider{border-top-color:#D5D5DA}
+  nav.main .has-sub > a::after{float:right}
+  .masthead .wrap{flex-wrap:wrap;min-height:0}
+  .nav-cta{margin:10px 0 0;display:inline-block}
+  .g2,.g3,.g4,.fgrid,.infogrid{grid-template-columns:1fr}
+  .evrow{grid-template-columns:80px 1fr;row-gap:12px}
+  .cal td{height:auto;min-height:68px}
+  .hero h1{font-size:34px}h1{font-size:32px}h2{font-size:26px}.pagehead h1{font-size:30px}
+  section.band{padding:52px 0}
+}
+/* after a submenu link is clicked the pointer is still inside the item, so
+   :hover and :focus-within would hold the panel open. This overrides both
+   until the pointer leaves. Desktop only \u2014 on mobile the panels are static. */
+@media (min-width:821px){
+  nav.main li.has-sub.suppressed > ul.sub{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="proto-bar"><strong>Clickable prototype.</strong> Design elements and copy are taken from the live sites. Course dates are sample data and forms do not submit.</div>
+
+<div class="topstripe"></div>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="#/">
+      <span class="logo-lock">
+        <img src="data:image/png;base64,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" alt="Texas Municipal Police Association">
+        <span class="tbd">Actual branding TBD</span>
+      </span>
+    </a>
+    <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="mainnav">Menu</button>
+    <nav class="main" id="mainnav" aria-label="Main">
+      <ul>
+        <li><a href="#/">Home</a></li>
+        <li class="has-sub"><a href="#/about">About</a>
+          <ul class="sub">
+            <li><a href="#/about">Mission and overview</a></li>
+            <li><a href="#/about/funding">Funding and partners</a></li>
+            <li><a href="#/about/impact">Statewide reach</a></li>
+            <li><a href="#/about/news">News and updates</a></li>
+            <li class="divider"></li>
+            <li><a href="#/about/memorial">In memoriam</a></li>
+          </ul>
+        </li>
+        <li class="has-sub"><a href="#/programs">Programs</a>
+          <ul class="sub">
+            <li><a href="#/programs">All programs</a></li>
+            <li class="divider"></li>
+            <li><a href="#/programs/sfst">SFST</a></li>
+            <li><a href="#/programs/aride">ARIDE</a></li>
+            <li><a href="#/programs/dre">DRE</a></li>
+            <li><a href="#/programs/ditep">DITEP</a></li>
+            <li><a href="#/programs/friday">FRIDAY</a></li>
+          </ul>
+        </li>
+        <li class="has-sub"><a href="#/training">Training</a>
+          <ul class="sub">
+            <li><a href="#/training">Course calendar</a></li>
+            <li><a href="#/training/course">Example course detail</a></li>
+            <li class="divider"></li>
+            <li><a href="#/training/request">Request a class</a></li>
+          </ul>
+        </li>
+        <li class="has-sub"><a href="#/resources">Resources</a>
+          <ul class="sub">
+            <li><a href="#/resources">Resource library</a></li>
+            <li><a href="#/resources/links">Partner organizations</a></li>
+            <li><a href="#/find-a-dre">Find a DRE</a></li>
+          </ul>
+        </li>
+        <li class="has-sub"><a href="#/instructors">Instructors</a>
+          <ul class="sub">
+            <li><a href="#/instructors">Program staff</a></li>
+            <li><a href="#/instructors/become">Become an instructor</a></li>
+          </ul>
+        </li>
+        <li><a href="#/contact">Contact</a></li>
+        <li><a class="nav-cta" href="#/find-a-dre">Find A DRE</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <div class="flogo"><img src="data:image/png;base64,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" alt="Texas Municipal Police Association"><span class="tbd" style="display:block">Actual branding TBD</span></div>
+        <p style="margin-top:18px">Free impaired driving training for Texas peace officers and school personnel, funded by the Texas Department of Transportation.</p>
+      </div>
+      <div><h4>Programs</h4>
+        <ul><li><a href="#/programs/sfst">SFST</a></li><li><a href="#/programs/aride">ARIDE</a></li>
+        <li><a href="#/programs/dre">DRE</a></li><li><a href="#/programs/ditep">DITEP</a></li>
+        <li><a href="#/programs/friday">FRIDAY</a></li></ul></div>
+      <div><h4>Quick links</h4>
+        <ul><li><a href="#/training">Course calendar</a></li><li><a href="#/training/request">Request a class</a></li>
+        <li><a href="#/resources">Resource library</a></li>
+            <li><a href="#/resources/links">Partner organizations</a></li><li><a href="#/find-a-dre">Find a DRE</a></li>
+        <li><a href="#/instructors/become">Become an instructor</a></li><li><a href="#/about/funding">Funding</a></li></ul></div>
+      <div><h4>Contact</h4>
+        <p>6200 La Calma Drive, Suite 200<br>Austin, TX 78752</p>
+        <p>SFST, DITEP, FRIDAY<br><a href="tel:8008482088">(800) 848-2088</a></p><p style="margin:0">DRE, ARIDE<br><a href="tel:5128772688">(512) 877-2688</a></p></div>
+    </div>
+    <div class="legal">
+      <span>&copy; 2026 Texas Municipal Police Association. Funded by the Texas Department of Transportation.</span>
+      <span class="sp"></span>
+      <a href="#/accessibility">Accessibility</a><a href="#/privacy">Privacy</a><a href="#/sitemap">Sitemap</a>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="box">
+    <div class="mh"><h3 id="modal-title">Course</h3><button class="x" id="modal-close" aria-label="Close">&times;</button></div>
+    <div class="mb" id="modal-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   Content below is drawn from the live txsfst.org, texasdre.org,
+   and texasfriday.org pages. Staff, phone numbers, addresses and
+   course requirements are the organization's own published copy.
+   ============================================================ */
+
+var ORG = {
+  name:"Texas Impaired Driving Training Programs",
+  addr1:"6200 La Calma Drive, Suite 200",
+  addr2:"Austin, TX 78752",
+  sfstPhone:"(800) 848-2088",
+  drePhone:"(512) 877-2688",
+  sfstEmail:"info@txsfst.org",
+  dreEmail:"info@TexasDRE.org"
+};
+
+var PROGRAMS = {
+  sfst: {
+    name:"SFST", full:"Standardized Field Sobriety Testing", color:"#16163F",
+    who:"Licensed Texas peace officers",
+    hours:"8, 24 and 50-hour courses",
+    tagline:"The nationally standardized battery every DWI investigation is built on.",
+    blurb:"Improves the administration and consistency of DWI investigation and enforcement through free training for licensed Texas peace officers, using the nationally standardized SFST curriculum.",
+    mission:"The overall mission of the program is to decrease alcohol-related crashes, injuries, and deaths by promoting DWI deterrence and enforcement proficiency.",
+    courses:[
+      {t:"8-hour SFST Refresher", d:"Keeps officers current and proficient in administering the SFST battery, using the nationally standardized curriculum."},
+      {t:"24-hour SFST Practitioner", d:"Prepares officers to administer and interpret the SFST battery. Offered to bridge the gap for officers who completed the Basic Peace Officer Course in Texas before January 1, 2005, when SFST became mandatory in all Texas BPOCs."},
+      {t:"50-hour SFST Instructor", d:"For TCOLE-certified instructors who are licensed Texas peace officers. Prepares officers to teach fellow officers to administer and interpret the SFST battery."}
+    ],
+    detail:"The program employs a core team of full-time instructors, supported by a statewide network of experienced contract instructors, so training is available across all regions of Texas.",
+    prereq:"None for the Refresher and Practitioner courses. The Instructor course requires a current TCOLE instructor license and three years of experience as an SFST practitioner.",
+    instructorRule:true
+  },
+  aride: {
+    name:"ARIDE", full:"Advanced Roadside Impaired Driving Enforcement", color:"#5E6B4F",
+    who:"SFST-proficient officers and criminal justice professionals",
+    hours:"16-hour course",
+    tagline:"A training option bridging the gap between SFST and DRE.",
+    blurb:"Bridges the gap between the SFST and DRE programs by giving officers general knowledge of drug impairment and promoting the use of DREs. Taught by DRE instructors.",
+    mission:"Trains officers to observe, identify and articulate the signs of impairment related to drugs, alcohol, or a combination of both, in order to reduce impaired driving incidents and the crashes that result in serious injuries and fatalities.",
+    courses:[
+      {t:"16-hour ARIDE", d:"Introduction and overview of drugs and highway safety; SFST update, review and proficiency examination; observations of the eyes and other sobriety tests; the seven drug categories; effects of drug combinations; pre- and post-arrest procedures."}
+    ],
+    detail:"ARIDE was developed by the National Highway Traffic Safety Administration with input from the International Association of Chiefs of Police, a Technical Advisory Panel, and the Virginia Association of Chiefs of Police. The course also educates prosecutors, toxicologists and judges so they can work effectively with law enforcement. ARIDE can be used as an SFST update.",
+    prereq:"All participants must be SFST proficient, must submit a TCLEDDS (TCOLE) report reflecting the 24-hour SFST course, and must pass an SFST proficiency evaluation and course assessment. Failure of the proficiency evaluation results in dismissal from class. Walk-ins are not accepted.",
+    instructorRule:false
+  },
+  dre: {
+    name:"DRE", full:"Drug Recognition Expert", color:"#8A6A3B",
+    who:"Experienced enforcement officers",
+    hours:"Multi-phase school plus field certification",
+    tagline:"A systematic, standardized 12-step drug influence evaluation.",
+    blurb:"Certifies officers to conduct the 12-step drug influence evaluation and to testify to drug impairment. Part of the national Drug Evaluation and Classification Program.",
+    mission:"DREs conduct a systematic and standardized 12-step post-arrest drug influence evaluation when drivers are suspected of being under the influence of drugs other than alcohol, or a combination of drugs and alcohol.",
+    courses:[
+      {t:"DRE Basic Certification School", d:"Academic training followed by field certification. Candidates apply through their agency and the state coordinator."},
+      {t:"DRE In-Service", d:"Continuing education for currently certified drug recognition experts."},
+      {t:"DRE Recertification", d:"Required continuing education and evaluation requirements to maintain certification."}
+    ],
+    detail:"The Los Angeles Police Department originated the program in the early 1970s, after officers noticed that many people arrested for driving under the influence had very low or zero alcohol concentrations. Two LAPD sergeants worked with physicians, research psychologists and other medical professionals to develop a standardized procedure for recognizing drug influence and impairment. LAPD formally recognized the Drug Recognition Expert Program in 1979; it was later renamed the Drug Evaluation and Classification Program.",
+    prereq:"Agency endorsement and prior impaired driving enforcement experience. Contact the state coordinator about becoming a DRE or implementing the program at your agency.",
+    steps:["Breath alcohol test","Interview of the arresting officer","Preliminary examination","Eye examination","Divided attention tests","Vital signs examination","Dark room examinations","Muscle tone examination","Injection site examination","Suspect's statements and other observations","Opinion of evaluator","Toxicological examination"],
+    instructorRule:false
+  },
+  ditep: {
+    name:"DITEP", full:"Drug Impairment Training for Educational Professionals", color:"#6B4A57",
+    who:"Administrators, teachers, SROs, counselors, nurses, education trainers",
+    hours:"One and two-day classes",
+    tagline:"The DRE evaluation process, adapted for the academic environment.",
+    blurb:"Gives school personnel a systematic approach to recognizing and evaluating students who are using or impaired by drugs, so intervention can happen early.",
+    mission:"The training is not intended to qualify participants as Drug Recognition Experts. Its purpose is to aid in the evaluation and documentation of those suspected of using drugs and those impaired by drugs, in order to provide early intervention.",
+    courses:[
+      {t:"Two-day DITEP", d:"For school personnel who have never attended DITEP, or have not attended recently. Covers alcohol and the seven drug categories, drug combinations and polydrug use, and policies and procedures for contacting parents, plus hands-on training in Horizontal Gaze Nystagmus, Vertical Gaze Nystagmus, Lack of Convergence, Romberg Balance, Walk and Turn, One Leg Stand, Finger to Nose, and using vital signs."},
+      {t:"One-day DITEP update", d:"For those who have previously completed the two-day training and need updated information plus hands-on practice with a DITEP trainer."}
+    ],
+    detail:"DITEP instructors are all trained Drug Recognition Experts and DRE instructors with specific training on the DITEP curriculum. They are experienced law enforcement personnel with extensive background in alcohol and drug impairment.",
+    prereq:"None for the two-day class. The one-day update assumes prior completion of the two-day training.",
+    credits:"TCOLE hours are reported for law enforcement. Certificates are provided for Nursing Continuing Professional Development, Addiction Professional CEU, and Continuing Professional Educator credit for educators.",
+    instructorRule:false
+  },
+  friday: {
+    name:"FRIDAY", full:"Focus on Reducing Impaired Driving Among Youth", color:"#3F5A73",
+    who:"Texas peace officers",
+    hours:"8-hour course",
+    tagline:"The tools officers need to reduce underage drinking in Texas.",
+    blurb:"Continuing education for law enforcement on the Alcoholic Beverage Code, alcohol's effect on brain development, and investigative and enforcement options for underage drinking and underage impaired driving.",
+    mission:"The purpose of the FRIDAY program is to provide law enforcement officers with all of the tools necessary to reduce underage drinking in Texas.",
+    courses:[
+      {t:"8-hour FRIDAY class", d:"Alcohol and youth; drug trends; counterfeit identification; case law and codes; enforcement and prevention techniques. Officers who successfully complete the course receive 8 hours of TCOLE credit under course number 6017."}
+    ],
+    detail:"FRIDAY was developed under the guidance of law enforcement officers, the Texas Alcoholic Beverage Commission, school district officers, the Texas Department of Transportation, and staff from the Texas Municipal Police Association.",
+    prereq:"None. The program is designed specifically as continuing education for law enforcement officers.",
+    credits:"8 hours of TCOLE credit, course number 6017.",
+    instructorRule:false
+  }
+};
+
+/* Staff as published across the three sites. Several instructors serve
+   more than one program, which is one of the arguments for one directory. */
+var STAFF = [
+  {n:"Carlos Champion", img:"https://texasdre.org/wp-content/uploads/2024/09/Carlos-Champion-24831-300x300.jpg", r:"Texas DRE State Coordinator and Program Manager; Interim SFST Program Manager",
+   progs:["dre","aride","sfst"], ph:"(512) 279-7176", em:"Carlos.Champion@TexasDRE.org",
+   bio:"A twenty-four year veteran of the Edinburg Police Department, retiring at the rank of lieutenant, where he served as training coordinator and field training program commander and was the department's DRE agency coordinator. He was an SFST instructor for the Texas Engineering Extension Service and the Region 8 instructor coordinator, and taught the 24-hour SFST Practitioner course for the 100th time two weeks before he retired. He is a DRE instructor and course manager and a member of the IACP DRE Section."},
+  {n:"Mark Vincent", img:"https://texasdre.org/wp-content/uploads/2022/01/Mark-Vincent-AU-300x300.jpg", r:"Texas DRE Course Manager and Program Instructor",
+   progs:["dre"], ph:"(512) 279-7175", em:"Mark.Vincent@TexasDRE.org",
+   bio:"Retired from the Irving Police Department as Special Events Sergeant in the Special Operations Division, after supervising the motorcycle and DWI units for twelve years. Certified in NHTSA DWI detection and SFST in 1992 and in the Drug Evaluation and Classification Program at the Dallas Police Academy in 1994."},
+  {n:"Scott Axton", img:"https://texasdre.org/wp-content/uploads/2023/02/Scott-Axton1-300x300.jpg", r:"Texas ARIDE Course Manager and DRE Instructor",
+   progs:["aride","dre"], ph:"(817) 239-7020", em:"Scott.Axton@TexasDRE.org",
+   bio:"A 28-year career with the Euless Police Department, an SFST instructor since 2001 and regional SFST coordinator for the Texas Engineering Extension Service. Certified as a DRE in 2002 and a DRE instructor in 2008. Has testified as an expert witness in state and federal court on driving while intoxicated, intoxication assault and intoxication manslaughter cases. Holds a Master of Science in Criminal Justice."},
+  {n:"Anna Lopez", img:"https://texasdre.org/wp-content/uploads/2023/02/Anna-Lopez-289x300.jpg", r:"Texas DRE Program Services Specialist",
+   progs:["dre"], ph:"(512) 567-5394", em:"Anna.Lopez@TexasDRE.org",
+   bio:"Close to eighteen years with the organization, having worked across divisions including the CRASH and FRIDAY programs, training and field services administration, and membership services."},
+  {n:"Missy Williams", img:"https://txsfst.org/wp-content/uploads/2026/03/Missy-Denim-226x300.jpg", r:"SFST Program Services Specialist", progs:["sfst"], ph:ORG.sfstPhone, em:ORG.sfstEmail, bio:""},
+  {n:"David Murphy", img:"https://txsfst.org/wp-content/uploads/2025/06/David-Murphy-266x300.png", r:"SFST and DITEP Staff Instructor", progs:["sfst","ditep"], ph:ORG.sfstPhone, em:ORG.sfstEmail, bio:""},
+  {n:"Yancy Green", img:"https://txsfst.org/wp-content/uploads/2026/03/P2-240x300.jpg", verify:true, r:"SFST and DITEP Staff Instructor", progs:["sfst","ditep"], ph:ORG.sfstPhone, em:ORG.sfstEmail, bio:""},
+  {n:"Marci St. John", img:"https://txsfst.org/wp-content/uploads/2026/03/108-251x300.jpg", verify:true, r:"SFST and DITEP Staff Instructor", progs:["sfst","ditep"], ph:ORG.sfstPhone, em:ORG.sfstEmail, bio:""},
+  {n:"Juan Villarreal", img:"https://txsfst.org/wp-content/uploads/2023/08/Juan-Villarreal-Profile-1-250x300.jpg", r:"SFST and DITEP Staff Instructor", progs:["sfst","ditep"], ph:ORG.sfstPhone, em:ORG.sfstEmail, bio:""},
+  {n:"Kevin Glass", img:"https://txsfst.org/wp-content/uploads/2022/03/Kevin-G-250x300.jpg", r:"SFST Staff Instructor", progs:["sfst"], ph:ORG.sfstPhone, em:ORG.sfstEmail, bio:""},
+  {n:"Ashley Carter", img:"https://txsfst.org/wp-content/uploads/2021/11/Ashley-250x300.jpg", r:"SFST Program Analyst", progs:["sfst"], ph:ORG.sfstPhone, em:ORG.sfstEmail, bio:""},
+  {n:"Madelyn Smith", img:"https://txsfst.org/wp-content/uploads/2024/09/Madelyn-Smith-Pic.jpeg-197x300.jpg", r:"Program Assistant", progs:["sfst"], ph:ORG.sfstPhone, em:ORG.sfstEmail, bio:""}
+];
+
+/* Sample schedule using the course types and host cities the programs
+   actually run. Sixteen records so filtering is demonstrable. */
+var EVENTS = [
+  {id:1, prog:"ditep", city:"Round Rock",     host:"Round Rock ISD Administration Center", start:"2026-07-29", days:2, seats:11, cap:40, region:"Central",    type:"Two-day DITEP"},
+  {id:2, prog:"friday",city:"Georgetown",     host:"Williamson County Annex",              start:"2026-07-31", days:1, seats:18, cap:40, region:"Central",    type:"8-hour FRIDAY"},
+  {id:3, prog:"aride", city:"Mount Vernon",   host:"Franklin County Sheriff's Office",     start:"2026-08-03", days:2, seats:6,  cap:24, region:"East",       type:"16-hour ARIDE"},
+  {id:4, prog:"aride", city:"Odessa",         host:"Odessa College Public Safety",         start:"2026-08-04", days:2, seats:0,  cap:24, region:"West",       type:"16-hour ARIDE"},
+  {id:5, prog:"sfst",  city:"Austin",         host:"TMPA Training Center",                 start:"2026-08-06", days:3, seats:9,  cap:30, region:"Central",    type:"24-hour SFST Practitioner"},
+  {id:6, prog:"aride", city:"Victoria",       host:"Victoria College Regional Academy",    start:"2026-08-10", days:2, seats:4,  cap:24, region:"Gulf Coast", type:"16-hour ARIDE"},
+  {id:7, prog:"sfst",  city:"Lubbock",        host:"Lubbock Regional Training Center",     start:"2026-08-12", days:1, seats:16, cap:30, region:"Panhandle",  type:"8-hour SFST Refresher"},
+  {id:8, prog:"aride", city:"College Station",host:"Brazos County Sheriff's Office",       start:"2026-08-13", days:2, seats:15, cap:24, region:"Central",    type:"16-hour ARIDE"},
+  {id:9, prog:"dre",   city:"Cedar Park",     host:"Cedar Park Police Training Center",    start:"2026-08-17", days:7, seats:3,  cap:18, region:"Central",    type:"DRE Basic Certification School"},
+  {id:10,prog:"ditep", city:"Fort Worth",     host:"Tarrant County ISD Service Center",    start:"2026-08-26", days:1, seats:22, cap:40, region:"North",      type:"One-day DITEP update"},
+  {id:11,prog:"dre",   city:"Deer Park",      host:"Deer Park Police Department",          start:"2026-09-08", days:1, seats:12, cap:35, region:"Gulf Coast", type:"DRE In-Service"},
+  {id:12,prog:"friday",city:"Odessa",         host:"Ector County Sheriff's Office",        start:"2026-09-11", days:1, seats:24, cap:40, region:"West",       type:"8-hour FRIDAY"},
+  {id:13,prog:"aride", city:"Stephenville",   host:"Tarleton State University",            start:"2026-09-15", days:2, seats:8,  cap:24, region:"North",      type:"16-hour ARIDE"},
+  {id:14,prog:"sfst",  city:"Corpus Christi", host:"Del Mar College Public Safety",        start:"2026-09-17", days:3, seats:19, cap:30, region:"Gulf Coast", type:"24-hour SFST Practitioner"},
+  {id:15,prog:"sfst",  city:"Austin",         host:"TMPA Training Center",                 start:"2026-09-28", days:7, seats:5,  cap:20, region:"Central",    type:"50-hour SFST Instructor"},
+  {id:16,prog:"ditep", city:"Amarillo",       host:"Region 16 Education Service Center",   start:"2026-10-13", days:2, seats:28, cap:40, region:"Panhandle",  type:"Two-day DITEP"}
+];
+
+var RESOURCES = [
+  {t:"SFST participant manual",                          prog:"sfst",  type:"Manual", fmt:"PDF"},
+  {t:"SFST instructor certificate requirements (TCOLE 221.33)", prog:"sfst", type:"Policy", fmt:"PDF"},
+  {t:"SFST refresher registration form",                 prog:"sfst",  type:"Form",   fmt:"PDF"},
+  {t:"ARIDE training registration form",                 prog:"aride", type:"Form",   fmt:"PDF"},
+  {t:"ARIDE SFST proficiency requirement summary",       prog:"aride", type:"Policy", fmt:"PDF"},
+  {t:"Seven drug categories reference chart",             prog:"aride", type:"Form",   fmt:"PDF"},
+  {t:"DRE 12-step evaluation face sheet",                 prog:"dre",   type:"Form",   fmt:"PDF"},
+  {t:"DRE rolling log template",                          prog:"dre",   type:"Form",   fmt:"XLSX"},
+  {t:"DRE recertification requirements",                  prog:"dre",   type:"Policy", fmt:"PDF"},
+  {t:"DITEP evaluation and documentation form",           prog:"ditep", type:"Form",   fmt:"PDF"},
+  {t:"DITEP parent contact procedures",                   prog:"ditep", type:"Policy", fmt:"PDF"},
+  {t:"FRIDAY counterfeit identification guide",           prog:"friday",type:"Manual", fmt:"PDF"},
+  {t:"FRIDAY Alcoholic Beverage Code quick reference",    prog:"friday",type:"Form",   fmt:"PDF"},
+  {t:"Course host facility requirements",                 prog:"all",   type:"Policy", fmt:"PDF"},
+  {t:"TCOLE credit reporting overview",                   prog:"all",   type:"Policy", fmt:"PDF"}
+];
+
+var LINKS = [
+  {t:"National Highway Traffic Safety Administration (NHTSA)", d:"Develops the SFST, ARIDE and DRE curricula."},
+  {t:"International Association of Chiefs of Police (IACP)", d:"Administers the Drug Evaluation and Classification Program nationally."},
+  {t:"Texas Department of Transportation (TxDOT)", d:"Funds all of these training programs through traffic safety grants."},
+  {t:"Texas Commission on Law Enforcement (TCOLE)", d:"Sets licensing and instructor certification standards and receives course credit reporting."},
+  {t:"Texas Alcoholic Beverage Commission (TABC)", d:"Partner in the development of the FRIDAY program."},
+  {t:"Texas Municipal Police Association (TMPA)", d:"Administers the programs and contributed to FRIDAY curriculum development."}
+];
+
+/* Program logos pulled from the live sites. Referenced at their real URLs so
+   the files stay canonical; swap to local media library paths on migration. */
+var LOGOS = {
+  sfst:  {src:"https://txsfst.org/wp-content/uploads/2021/10/SFST-Logo-N-O-3.jpg",
+          w:680, h:453, wide:true, alt:"Texas SFST program logo", from:"txsfst.org"},
+  aride: {src:"https://texasdre.org/wp-content/uploads/2022/08/ARIDE-Logo-286x300.png",
+          w:286, h:300, alt:"ARIDE program logo", from:"texasdre.org"},
+  dre:   {src:"https://texasdre.org/wp-content/uploads/2021/09/DRE-Logo-255x300.png",
+          w:255, h:300, alt:"Texas Drug Recognition Expert program logo", from:"texasdre.org"},
+  ditep: {src:"https://texasfriday.org/wp-content/uploads/2021/11/cropped-DITEP-Icon-270x270.jpg",
+          w:270, h:270, alt:"DITEP program logo", from:"texasfriday.org"},
+  friday:{src:"https://texasfriday.org/wp-content/uploads/2021/11/cropped-cropped-DITEP-FRIDAY-Logos-1024x169.jpg",
+          w:1024, h:169, wide:true, alt:"Combined DITEP and FRIDAY logos", from:"texasfriday.org",
+          combined:"No standalone FRIDAY mark exists in the media library \u2014 only this combined DITEP and FRIDAY banner. A separate FRIDAY logo needs to be produced or supplied before launch."}
+};
+function progLogo(key){
+  var l=LOGOS[key],p=PROGRAMS[key];
+  if(!l)return "";
+  var cap = l.combined
+    ? "<strong>Combined asset, needs replacing</strong><span>"+esc(l.combined)+"</span>"
+    : "<strong>"+p.name+" program mark</strong><span>Sourced from "+l.from+". Program logos appear only on their own program page and on that program's course listings \u2014 not in the header, footer, or programs index.</span>";
+  return '<div class="proglogo'+(l.wide?" wide":"")+'">'+
+    '<img src="'+l.src+'" width="'+l.w+'" height="'+l.h+'" alt="'+esc(l.alt)+'" loading="lazy" '+
+    "onerror=\"this.outerHTML='<div class=&quot;miss&quot;>"+p.name+" logo could not load \u2014 check your connection</div>'\">"+
+    '<div class="cap">'+cap+"</div></div>";
+}
+var MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MONS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function d(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function endDate(e){var x=d(e.start);x.setDate(x.getDate()+e.days-1);return x}
+function fmtRange(e){var a=d(e.start),b=endDate(e);
+  if(a.getMonth()===b.getMonth())return MON[a.getMonth()]+" "+a.getDate()+(e.days>1?"\u2013"+b.getDate():"")+", "+a.getFullYear();
+  return MONS[a.getMonth()]+" "+a.getDate()+" \u2013 "+MONS[b.getMonth()]+" "+b.getDate()+", "+b.getFullYear();}
+function seatClass(e){return e.seats===0?"full":(e.seats<=6?"low":"ok")}
+function seatText(e){return e.seats===0?"Class full \u2014 waitlist":(e.seats+" of "+e.cap+" seats open")}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},4200)}
+function progOpts(sel){var o='<option value="">All programs</option>';for(var k in PROGRAMS)o+='<option value="'+k+'"'+(sel===k?" selected":"")+">"+PROGRAMS[k].name+" \u2014 "+PROGRAMS[k].full+"</option>";return o}
+function initials(n){return n.split(" ").map(function(w){return w[0]}).join("").slice(0,2)}
+function avatarHtml(s){
+  var ini=initials(s.n);
+  if(!s.img)return '<div class="avatar">'+ini+"</div>";
+  return '<div class="avatar"><img src="'+s.img+'" alt="'+esc(s.n)+'" data-ini="'+ini+'" loading="lazy"></div>';
+}
+function pagehead(t,s,c){return '<div class="pagehead"><div class="wrap"><div class="crumbs"><a href="#/">Home</a> &nbsp;/&nbsp; '+c+"</div><h1>"+t+"</h1><p>"+s+"</p></div></div>"}
+function freeBadge(){return '<div class="callout"><p><strong>These courses are free.</strong> All of this training is provided at no cost to Texas agencies through grant funds from the Texas Department of Transportation.</p></div>'}
+
+var CAL={y:2026,m:6,prog:"",region:"",view:"month"};
+function filtered(){return EVENTS.filter(function(e){return (!CAL.prog||e.prog===CAL.prog)&&(!CAL.region||e.region===CAL.region)})}
+function evRow(e){
+  var p=PROGRAMS[e.prog],a=d(e.start);
+  return '<div class="evrow"><div class="datebox"><div class="m">'+MONS[a.getMonth()]+'</div><div class="d">'+a.getDate()+'</div><div class="y">'+a.getFullYear()+"</div></div>"+
+    '<div><span class="tag" style="border-color:'+p.color+";color:"+p.color+'">'+p.name+"</span> "+
+    (e.seats===0?'<span class="tag tanned">Waitlist</span>':"")+
+    '<h3 style="margin-top:.5em">'+esc(e.city)+" \u2014 "+esc(e.type)+"</h3>"+
+    '<div class="evmeta"><b>'+fmtRange(e)+"</b> &middot; "+esc(e.host)+" &middot; "+esc(e.region)+" region</div></div>"+
+    '<div style="text-align:right"><div class="seats '+seatClass(e)+'">'+seatText(e)+"</div>"+
+    '<a class="btn ghost sm" style="margin-top:10px" href="#/training/course">'+(e.seats===0?"Join Waitlist":"Details")+"</a></div></div>";
+}
+function relatedBand(prog){
+  var list=EVENTS.filter(function(e){return !prog||e.prog===prog}).slice(0,3);
+  var nm=prog?PROGRAMS[prog].name:"";
+  return '<section class="band tint"><div class="wrap">'+
+    '<div class="sec-head" style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap"><div><div class="eyebrow">Calendar</div><h2>Upcoming '+nm+' Dates</h2></div>'+
+    '<a class="btn navy" style="margin-left:auto" href="#/training'+(prog?"?prog="+prog:"")+'">View All Dates</a></div>'+
+    (list.length?'<div class="evlist">'+list.map(evRow).join("")+"</div>":'<div class="empty"><p><strong>No '+nm+' dates are posted right now.</strong></p><p>Contact us to request a class or ask when the next one is scheduled.</p><a class="btn navy sm" href="#/training/request">Request A Class</a></div>')+
+    '<div style="margin-top:34px;background:#fff;border:1px solid var(--line);padding:28px;display:flex;gap:24px;align-items:center;flex-wrap:wrap">'+
+    '<div style="flex:1;min-width:260px"><h3 style="margin-bottom:.2em">Host A Class At Your Agency</h3><p style="margin:0">If you can provide a classroom and meet the minimum class size, we will schedule instructors and handle TCOLE reporting.</p></div>'+
+    '<a class="btn" href="#/training/request">Request A Class</a></div></div></section>';
+}
+
+var VIEWS={};
+
+VIEWS["/"]=function(){
+  var cards="";for(var k in PROGRAMS){var p=PROGRAMS[k];
+    cards+='<div class="card prog"><div class="who">'+esc(p.who)+"</div><h3>"+p.name+'</h3><div class="full">'+esc(p.full)+"</div><p>"+esc(p.tagline)+
+      '</p><a class="btn ghost sm" href="#/programs/'+k+'">About '+p.name+"</a></div>";}
+  return '<div class="hero"><div class="wrap"><div class="eyebrow">Funded By The Texas Department Of Transportation</div>'+
+      "<h1>Free Impaired Driving Training For Texas Peace Officers And Schools</h1>"+
+      '<p class="lede">SFST, ARIDE, DRE, DITEP and FRIDAY \u2014 five programs, one calendar. Find a course near you, request a class at your own facility, or reach the coordinator who runs the program you need.</p>'+
+      '<div class="hero-actions"><a class="btn" href="#/training">Find A Course</a><a class="btn onnavy" href="#/training/request">Request A Class</a></div></div></div>'+
+    '<div class="strip"><div class="wrap">'+
+      '<div class="stat"><div class="n">5</div><div class="l">Training programs</div></div>'+
+      '<div class="stat"><div class="n">$0</div><div class="l">Cost to Texas agencies</div></div>'+
+      '<div class="stat"><div class="n">254</div><div class="l">Counties eligible</div></div>'+
+      '<div class="stat"><div class="n">1979</div><div class="l">DRE program established</div></div></div></div>'+
+    '<section class="band"><div class="wrap">'+
+      '<div class="sec-head"><div class="eyebrow">Programs</div><h2>Find The Program That Fits Your Role</h2>'+
+      "<p>Three programs form a progression for sworn officers: SFST, then ARIDE, then DRE. DITEP serves school personnel, and FRIDAY is officer continuing education focused on underage drinking.</p></div>"+
+      '<div class="grid g3">'+cards+"</div>"+freeBadge()+"</div></section>"+
+    relatedBand("")+
+    '<section class="band dark"><div class="wrap"><div class="grid g2" style="gap:48px">'+
+      '<div><div class="eyebrow">For Prosecutors And Agencies</div><h2>Find A Certified DRE</h2>'+
+      "<p>Look up a drug recognition expert by county, agency, or certification number and confirm current certification status.</p>"+
+      '<a class="btn" href="#/find-a-dre">Open The Directory</a></div>'+
+      '<div><div class="eyebrow">Teach For Us</div><h2>Become An Instructor</h2>'+
+      "<p>Applications for the coming fiscal year, which begins October 1, are accepted for FRIDAY and DITEP instructor positions.</p>"+
+      '<a class="btn onnavy" href="#/instructors/become">Instructor Requirements</a></div>'+
+    "</div></div></section>";
+};
+
+VIEWS["/about"]=function(){
+  return pagehead("About The Programs","Five impaired driving training programs administered by one organization in Austin and delivered statewide at no cost to Texas agencies.","About")+
+  '<section class="band"><div class="wrap"><div class="prose">'+
+    "<h2>What We Do</h2><p>These programs train Texas peace officers, school personnel, and criminal justice professionals to recognize, document, and act on impairment. The training is standardized, nationally validated, and free to Texas agencies.</p>"+
+    "<p>"+esc(PROGRAMS.sfst.mission)+"</p>"+
+    "<h2>Funding</h2><p>Funding for these programs is provided by the Texas Department of Transportation. There is no registration fee for any course. The programs are administered from Austin by the Texas Municipal Police Association, with a core team of full-time instructors supported by a statewide network of experienced contract instructors.</p>"+
+    "<h2>Partners</h2><p>The curricula come from the National Highway Traffic Safety Administration and the International Association of Chiefs of Police. The FRIDAY program was developed with the Texas Alcoholic Beverage Commission, school district officers, TxDOT, and TMPA staff. Course credit is reported to the Texas Commission on Law Enforcement.</p>"+
+    "<h2>Why One Website</h2><p>Until now these five programs lived on three separate websites, each with its own calendar, its own resource library, and its own contact page. An officer finishing SFST had to leave one site to find the ARIDE date that comes next in the same sequence. Several of our instructors teach for more than one program and appeared on two different sites with two different biographies.</p>"+
+    '<div class="callout"><p><strong>The progression is the point.</strong> SFST, ARIDE and DRE build on each other, and ARIDE requires documented SFST proficiency before you can attend. Putting them on one calendar means the next step is always visible.</p></div>'+
+    "<h2>Our Address</h2><p>"+ORG.addr1+"<br>"+ORG.addr2+"</p>"+
+    '<p><a href="#/about/memorial">In memoriam</a></p></div></div></section>';
+};
+
+VIEWS["/about/funding"]=function(){
+  return pagehead("Funding And Partners","Every course is grant funded and free to Texas agencies.","About / Funding")+
+  '<section class="band"><div class="wrap"><div class="prose">'+
+    "<h2>Texas Department Of Transportation</h2><p>Funding for the SFST, ARIDE, DRE, DITEP and FRIDAY programs is provided by the Texas Department of Transportation through traffic safety grant funds. There is no registration fee for any course, and no cost to the attending agency.</p>"+
+    "<h2>Curriculum Partners</h2><ul>"+LINKS.map(function(l){return "<li><strong>"+esc(l.t)+"</strong> \u2014 "+esc(l.d)+"</li>"}).join("")+"</ul>"+
+    "<h2>Specialized Training</h2><p>The DRE program has also received funding to bring in specialized DWI instruction from instructors not normally available to Texas law enforcement. Those sessions are posted on the course calendar as they are scheduled.</p>"+
+    '<p><a class="btn ghost" href="#/training">See The Calendar</a></p></div></div></section>';
+};
+
+VIEWS["/about/memorial"]=function(){
+  return pagehead("In Memoriam","Remembering a member of the training staff.","About / In memoriam")+
+  '<section class="band"><div class="wrap"><div class="prose">'+
+    '<div class="card" style="border-top:4px solid var(--tan)"><div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">'+
+    '<div class="avatar" style="width:132px;height:154px"><img src="https://txsfst.org/wp-content/uploads/2021/11/Kevin-250x300.jpg" alt="Kevin Jackson Ryan" data-ini="KR" loading="lazy"></div>'+
+    '<div style="flex:1;min-width:260px"><h3>Kevin Jackson Ryan</h3>'+
+    '<div style="font-family:var(--sub);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tan-dk);margin-bottom:14px">Lead Staff Instructor &nbsp;&middot;&nbsp; End of Watch 01.22.2022</div>'+
+    "<p>Kevin devoted six years to the Texas SFST Program, traveling from one side of Texas to the other as Lead Staff Instructor, teaching law enforcement personnel about a subject he cared deeply about: decreasing alcohol-related crashes.</p>"+
+    "<p>He is remembered as an outstanding instructor who went the extra mile, both geographically and otherwise, and as a friend with a dry sense of humor who could make you laugh whether you wanted to or not.</p>"+
+    "</div></div></div></div></div></section>";
+};
+
+VIEWS["/about/impact"]=function(){
+  return pagehead("Statewide Reach","Training delivered in every region of Texas, at agencies and academies that host it.","About / Statewide reach")+
+  '<section class="band"><div class="wrap"><div class="prose">'+
+    "<h2>How Training Reaches The State</h2><p>The programs employ a core team of full-time instructors, supported by a statewide network of experienced contract instructors. Courses are delivered at police departments, sheriff's offices, regional academies, community colleges and education service centers that host them, which is what makes it possible to cover a state this size.</p>"+
+    "<h2>Regions</h2><p>Courses are scheduled across seven regions: Panhandle, North, West, Central, East, South and Gulf Coast. The course calendar can be filtered by region.</p>"+
+    '<p><a class="btn ghost" href="#/training">Filter The Calendar By Region</a></p></div></div></section>';
+};
+
+VIEWS["/programs"]=function(){
+  var rows="";for(var k in PROGRAMS){var p=PROGRAMS[k];
+    rows+='<tr><td><strong><a href="#/programs/'+k+'">'+p.name+'</a></strong><br><span style="font-size:13px;color:#7A7E88">'+esc(p.full)+"</span></td>"+
+      "<td>"+esc(p.who)+"</td><td>"+esc(p.hours)+"</td><td>"+esc(p.tagline)+
+      '</td><td style="white-space:nowrap"><a class="btn ghost sm" href="#/training?prog='+k+'">Dates</a></td></tr>';}
+  return pagehead("Training Programs","Five programs covering roadside detection, advanced impairment recognition, expert certification, school intervention, and underage drinking enforcement.","Programs")+
+  '<section class="band"><div class="wrap">'+
+    '<div class="sec-head"><div class="eyebrow">Start Here</div><h2>Which Program Do You Need?</h2>'+
+    "<p>Four of the five are for sworn officers. DITEP is the one built for schools.</p></div>"+
+    '<div style="overflow-x:auto"><table class="data"><thead><tr><th>Program</th><th>Who it is for</th><th>Length</th><th>What it is</th><th></th></tr></thead><tbody>'+rows+"</tbody></table></div>"+
+    '<div class="grid g2" style="margin-top:44px;gap:30px">'+
+      '<div class="card"><h3>The Enforcement Progression</h3><p><strong>SFST</strong> teaches the standardized battery. <strong>ARIDE</strong> adds drug impairment recognition and requires documented SFST proficiency to attend. <strong>DRE</strong> certifies officers to conduct the full 12-step evaluation and testify as experts. ARIDE is taught by DRE instructors, and DITEP instructors are all DREs, so the programs share one instructor cadre.</p></div>'+
+      '<div class="card"><h3>Beyond The Five</h3><p>The DRE program has funding to bring specialized DWI instruction to Texas from instructors not normally available here. These sessions appear on the course calendar as they are scheduled rather than as a standing program.</p><a class="btn ghost sm" href="#/training">See The Calendar</a></div>'+
+    "</div>"+freeBadge()+"</div></section>";
+};
+
+function programPage(key){
+  var p=PROGRAMS[key];
+  var courses=p.courses.map(function(c){return '<div class="card"><h3>'+esc(c.t)+"</h3><p>"+esc(c.d)+"</p></div>"}).join("");
+  var stepsHtml="";
+  if(p.steps){
+    stepsHtml='<h2>The 12-Step Evaluation</h2><p>These are not roadside tests. An evaluation is conducted in a controlled environment where the safety of the subject and the officers is enhanced.</p><ol style="padding-left:22px">'+
+      p.steps.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+"</ol>";
+  }
+  var instrRule="";
+  if(p.instructorRule){
+    instrRule="<h2>Qualifying For An SFST Instructor Certificate</h2><p>Under TCOLE rule 221.33, an applicant must meet all proficiency requirements including:</p><ol style=\"padding-left:22px\">"+
+      ["Successful completion of the NHTSA SFST Practitioner course (2176, 2067 or 2077), or SFST taken with an academy.",
+       "At least three years of experience as an SFST practitioner.",
+       "A current instructor license or certificate issued by the commission.",
+       "Successful completion of the commission-approved SFST Instructor course (1016) or DRE Instructor course (1015).",
+       "Completion of an SFST Instructor Update course (2177), NHTSA ARIDE (2180), or DRE Update course (2083).",
+       "Demonstrated proficiency in administration of the SFST battery before a certified SFST instructor or NHTSA representative."].map(function(s){return "<li>"+s+"</li>"}).join("")+
+      "</ol><p>Renewal requires that an instructor update course has been completed within the last two years, as required by 221.33.</p>";
+  }
+  return pagehead(p.name+" \u2014 "+p.full,p.tagline,'<a href="#/programs">Programs</a> &nbsp;/&nbsp; '+p.name)+
+  '<section class="band"><div class="wrap"><div class="prose">'+
+    progLogo(key)+
+    "<h2>Program Overview</h2><p>"+esc(p.blurb)+"</p><p>"+esc(p.mission)+"</p>"+
+    (p.detail?"<h2>Background</h2><p>"+esc(p.detail)+"</p>":"")+
+    stepsHtml+
+    "<h2>Who Should Attend</h2><p>"+esc(p.who)+".</p>"+
+    "<h2>Requirements</h2><p>"+esc(p.prereq)+"</p>"+
+    (p.credits?"<h2>Credit</h2><p>"+esc(p.credits)+"</p>":"")+
+    instrRule+
+    freeBadge()+
+  "</div>"+
+  '<div style="margin-top:20px"><div class="sec-head" style="margin-bottom:26px"><div class="eyebrow">Courses</div><h2>'+p.name+' Courses</h2></div>'+
+  '<div class="grid g'+(p.courses.length>2?"3":"2")+'">'+courses+"</div></div>"+
+  "</div></section>"+relatedBand(key);
+}
+for(var pk in PROGRAMS){(function(k){VIEWS["/programs/"+k]=function(){return programPage(k)}})(pk)}
+
+function monthGrid(){
+  var first=new Date(CAL.y,CAL.m,1),start=new Date(first);start.setDate(1-first.getDay());
+  var evs=filtered(),html="",today=new Date(2026,6,28);
+  for(var w=0;w<6;w++){html+="<tr>";
+    for(var i=0;i<7;i++){
+      var cur=new Date(start);cur.setDate(start.getDate()+w*7+i);
+      var out=cur.getMonth()!==CAL.m;
+      var pills=evs.filter(function(e){var a=d(e.start),b=endDate(e);
+        return cur>=new Date(a.getFullYear(),a.getMonth(),a.getDate())&&cur<=new Date(b.getFullYear(),b.getMonth(),b.getDate())}).map(function(e){
+        return '<button class="ev p-'+e.prog+'" data-ev="'+e.id+'">'+PROGRAMS[e.prog].name+"<br>"+esc(e.city)+"</button>"}).join("");
+      var isT=cur.getFullYear()===today.getFullYear()&&cur.getMonth()===today.getMonth()&&cur.getDate()===today.getDate();
+      html+='<td class="'+(out?"out":"")+(isT?" today":"")+'"><span class="dn">'+cur.getDate()+"</span>"+pills+"</td>";
+    }
+    html+="</tr>";
+    var nx=new Date(start);nx.setDate(start.getDate()+(w+1)*7);
+    if(nx.getMonth()!==CAL.m&&w>=4)break;
+  }
+  var leg="";for(var k in PROGRAMS)leg+='<span><i class="sw" style="border-left-color:'+PROGRAMS[k].color+'"></i>'+PROGRAMS[k].name+"</span>";
+  return '<div class="calhead"><h3>'+MON[CAL.m]+" "+CAL.y+'</h3><div class="calnav">'+
+    '<button id="calprev" aria-label="Previous month">&#8249;</button><button id="caltoday">Today</button><button id="calnext" aria-label="Next month">&#8250;</button></div></div>'+
+    '<table class="cal"><thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead><tbody>'+html+"</tbody></table>"+
+    '<div class="legend">'+leg+"</div>";
+}
+function listView(){
+  var evs=filtered();
+  if(!evs.length)return '<div class="empty"><p><strong>No courses match those filters.</strong></p><p>Clear a filter, or ask us to schedule a class at your facility.</p><a class="btn navy sm" href="#/training/request">Request A Class</a></div>';
+  return '<div class="evlist">'+evs.map(evRow).join("")+"</div>";
+}
+VIEWS["/training"]=function(){
+  var regions=["Panhandle","North","West","Central","East","South","Gulf Coast"];
+  return pagehead("Course Calendar","Every scheduled course across all five programs. Filter by program or region, then register or join a waitlist.","Training")+
+  '<section class="band tint"><div class="wrap">'+
+    '<div class="filterbar"><div class="row">'+
+      '<div class="field"><label for="f-prog">Program</label><select id="f-prog">'+progOpts(CAL.prog)+"</select></div>"+
+      '<div class="field"><label for="f-region">Region</label><select id="f-region"><option value="">All regions</option>'+
+        regions.map(function(r){return '<option'+(CAL.region===r?" selected":"")+">"+r+"</option>"}).join("")+"</select></div>"+
+      '<div class="field"><label for="f-q">Search city or host</label><input type="text" id="f-q" placeholder="Odessa, sheriff, college..."></div>'+
+      '<div class="viewtoggle"><button id="v-month" aria-pressed="'+(CAL.view==="month")+'">Month</button><button id="v-list" aria-pressed="'+(CAL.view==="list")+'">List</button></div>'+
+    "</div>"+
+    '<div class="chips" role="group" aria-label="Quick program filter">'+
+      '<button class="chip" data-chip="" aria-pressed="'+(CAL.prog===""?"true":"false")+'">All</button>'+
+      Object.keys(PROGRAMS).map(function(k){return '<button class="chip" data-chip="'+k+'" aria-pressed="'+(CAL.prog===k?"true":"false")+'">'+PROGRAMS[k].name+"</button>"}).join("")+
+    "</div></div>"+
+    '<div id="calbody">'+(CAL.view==="month"?monthGrid():listView())+"</div>"+
+    '<div style="margin-top:34px;background:#fff;border:1px solid var(--line);padding:28px;display:flex;gap:24px;align-items:center;flex-wrap:wrap">'+
+      '<div style="flex:1;min-width:260px"><h3 style="margin-bottom:.2em">Nothing Scheduled Near You?</h3><p style="margin:0">Agencies, academies and school districts can request any of the five programs at their own facility.</p></div>'+
+      '<a class="btn" href="#/training/request">Request A Class</a></div></div></section>';
+};
+
+VIEWS["/training/course"]=function(){
+  var e=EVENTS[2],p=PROGRAMS[e.prog];
+  return pagehead(e.city+" \u2014 "+e.type,fmtRange(e)+" &middot; "+e.host,'<a href="#/training">Training</a> &nbsp;/&nbsp; Course detail')+
+  '<section class="band"><div class="wrap">'+
+    '<div class="infobar">'+
+      '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">'+
+      (LOGOS[e.prog]&&!LOGOS[e.prog].combined?'<img class="logo-inline" src="'+LOGOS[e.prog].src+'" alt="'+esc(LOGOS[e.prog].alt)+'" loading="lazy" onerror="this.remove()">':"")+
+      '<div><span class="tag" style="border-color:'+p.color+";color:"+p.color+'">'+p.name+'</span> <span class="seats '+seatClass(e)+'" style="margin-left:10px">'+seatText(e)+"</span></div></div>"+
+      '<div class="infogrid">'+
+        "<div><h4>Dates</h4><p>"+fmtRange(e)+"</p></div>"+
+        "<div><h4>Daily hours</h4><p>08:00 \u2013 17:00</p></div>"+
+        "<div><h4>Location</h4><p>"+esc(e.host)+"<br>"+esc(e.city)+", TX</p></div>"+
+        "<div><h4>Length</h4><p>"+esc(e.type)+"</p></div>"+
+        "<div><h4>Cost</h4><p>Free \u2014 TxDOT grant funded</p></div>"+
+        "<div><h4>Course manager</h4><p>Scott Axton<br>(817) 239-7020</p></div>"+
+      "</div></div>"+
+    '<div class="prose"><h2>About This Course</h2><p>'+esc(p.blurb)+"</p><p>"+esc(p.mission)+"</p>"+
+    "<h2>Before You Register</h2><p>"+esc(p.prereq)+"</p>"+
+    '<div class="callout"><p><strong>Walk-ins are not accepted.</strong> You must register in advance and bring documentation of SFST proficiency. Participants who do not pass the SFST proficiency evaluation are dismissed from the class.</p></div>'+
+    '<h2 id="reg">Register</h2></div>'+
+    '<form class="mock" data-mock="Registration" style="max-width:820px">'+
+      '<div class="fgrid">'+
+        '<div class="fld"><label for="r-name">Full name <span class="req">*</span></label><input type="text" id="r-name" required></div>'+
+        '<div class="fld"><label for="r-rank">Rank</label><input type="text" id="r-rank"></div>'+
+        '<div class="fld"><label for="r-badge">Badge number</label><input type="text" id="r-badge"></div>'+
+        '<div class="fld"><label for="r-dept">Department <span class="req">*</span></label><input type="text" id="r-dept" required></div>'+
+        '<div class="fld"><label for="r-email">Work email <span class="req">*</span></label><input type="email" id="r-email" required></div>'+
+        '<div class="fld"><label for="r-phone">Phone <span class="req">*</span></label><input type="tel" id="r-phone" required></div>'+
+        '<div class="fld"><label for="r-pid">TCOLE PID <span class="req">*</span></label><input type="text" id="r-pid" required><span class="hint">Needed to report your course credit</span></div>'+
+        '<div class="fld"><label for="r-sfst">Date of 24-hour SFST course <span class="req">*</span></label><input type="date" id="r-sfst" required><span class="hint">Must match your TCLEDDS report</span></div>'+
+        '<div class="fld wide"><label for="r-notes">Accommodations or notes</label><textarea id="r-notes"></textarea></div>'+
+      "</div>"+
+      '<div class="checks" style="margin-top:20px">'+
+        '<label><input type="checkbox" required> I am SFST proficient and can provide a TCLEDDS report reflecting the 24-hour SFST course. <span class="req">*</span></label>'+
+        '<label><input type="checkbox" required> I understand I must pass an SFST proficiency evaluation to remain in the class. <span class="req">*</span></label>'+
+      "</div>"+
+      '<div class="formfoot"><button class="btn" type="submit">Submit Registration</button><span class="note">Prototype form. Nothing is submitted or stored.</span></div>'+
+    "</form></div></section>"+relatedBand(e.prog);
+};
+
+VIEWS["/training/request"]=function(){
+  return pagehead("Request A Class","Agencies, academies and school districts can request any of the five programs at their own facility.","Training / Request a class")+
+  '<section class="band tint"><div class="wrap">'+
+    '<form class="mock" data-mock="Class request" style="max-width:900px">'+
+      "<fieldset><legend>Requesting Agency Or District</legend><div class=\"fgrid\">"+
+        '<div class="fld wide"><label for="q-org">Agency, academy or school district <span class="req">*</span></label><input type="text" id="q-org" required></div>'+
+        '<div class="fld"><label for="q-city">City <span class="req">*</span></label><input type="text" id="q-city" required></div>'+
+        '<div class="fld"><label for="q-county">County</label><input type="text" id="q-county"></div>'+
+      "</div></fieldset>"+
+      "<fieldset><legend>Point Of Contact</legend><div class=\"fgrid\">"+
+        '<div class="fld"><label for="q-name">Full name <span class="req">*</span></label><input type="text" id="q-name" required></div>'+
+        '<div class="fld"><label for="q-rank">Rank or title</label><input type="text" id="q-rank"></div>'+
+        '<div class="fld"><label for="q-email">Email <span class="req">*</span></label><input type="email" id="q-email" required></div>'+
+        '<div class="fld"><label for="q-phone">Phone <span class="req">*</span></label><input type="tel" id="q-phone" required></div>'+
+      "</div></fieldset>"+
+      "<fieldset><legend>Course Requested</legend><div class=\"fgrid\">"+
+        '<div class="fld wide"><label for="q-prog">Program <span class="req">*</span></label><select id="q-prog" required>'+progOpts("")+"</select></div>"+
+        '<div class="fld"><label for="q-from">Earliest date</label><input type="date" id="q-from"></div>'+
+        '<div class="fld"><label for="q-to">Latest date</label><input type="date" id="q-to"></div>'+
+        '<div class="fld"><label for="q-count">Expected students <span class="req">*</span></label><input type="number" id="q-count" min="1" required></div>'+
+        '<div class="fld"><label for="q-alt">Second choice program</label><select id="q-alt">'+progOpts("")+"</select></div>"+
+      "</div></fieldset>"+
+      "<fieldset><legend>Host Facility</legend><div class=\"checks\">"+
+        '<label><input type="checkbox"> Classroom seating for the full class</label>'+
+        '<label><input type="checkbox"> Projector and screen</label>'+
+        '<label><input type="checkbox"> Space for practical and hands-on exercises</label>'+
+        '<label><input type="checkbox"> Secure parking for instructor vehicles</label>'+
+        '<label><input type="checkbox"> Able to support the practical testing portion of the course</label>'+
+      '</div><div class="fld" style="margin-top:18px"><label for="q-notes">Anything else we should know</label><textarea id="q-notes"></textarea></div></fieldset>'+
+      '<div class="formfoot"><button class="btn" type="submit">Send Request</button><button class="btn ghost" type="reset">Clear Form</button><span class="note">Prototype form. Nothing is submitted or stored.</span></div>'+
+    "</form>"+
+    '<div class="grid g3" style="margin-top:40px">'+
+      '<div class="card"><h3>How It Works</h3><ol style="padding-left:20px;margin:0"><li style="margin-bottom:.5em">Send this request.</li><li style="margin-bottom:.5em">A course manager confirms dates and instructor availability.</li><li style="margin-bottom:.5em">Your course is posted on the public calendar.</li><li>Students register through the course page.</li></ol></div>'+
+      '<div class="card"><h3>What It Costs</h3><p>Nothing. All five programs are provided free to Texas agencies through TxDOT grant funds. You provide the facility and the students.</p></div>'+
+      '<div class="card"><h3>Prefer To Call?</h3><p>SFST, DITEP and FRIDAY: '+ORG.sfstPhone+"<br>DRE and ARIDE: "+ORG.drePhone+'</p><a class="btn ghost sm" href="#/contact">All Program Contacts</a></div>'+
+    "</div></div></section>";
+};
+
+VIEWS["/resources"]=function(){
+  return pagehead("Resource Library","Manuals, registration forms, reference charts and policies for all five programs in one place.","Resources")+
+  '<section class="band"><div class="wrap">'+
+    '<div class="filterbar"><div class="row">'+
+      '<div class="field"><label for="rs-prog">Program</label><select id="rs-prog"><option value="">All programs</option>'+
+        Object.keys(PROGRAMS).map(function(k){return '<option value="'+k+'">'+PROGRAMS[k].name+"</option>"}).join("")+"</select></div>"+
+      '<div class="field"><label for="rs-type">Type</label><select id="rs-type"><option value="">All types</option><option>Manual</option><option>Form</option><option>Policy</option></select></div>'+
+      '<div class="field" style="flex:1;min-width:220px"><label for="rs-q">Search</label><input type="text" id="rs-q" placeholder="registration, rolling log, drug categories..." style="width:100%"></div>'+
+    "</div></div><div id=\"rs-out\"></div>"+
+    '<p style="margin-top:30px"><a href="#/resources/links">Partner organizations and related links</a></p></div></section>';
+};
+function renderResources(){
+  var out=document.getElementById("rs-out");if(!out)return;
+  var pv=document.getElementById("rs-prog").value,tv=document.getElementById("rs-type").value,q=document.getElementById("rs-q").value.toLowerCase();
+  var list=RESOURCES.filter(function(r){return (!pv||r.prog===pv||r.prog==="all")&&(!tv||r.type===tv)&&(!q||r.t.toLowerCase().indexOf(q)>-1)});
+  if(!list.length){out.innerHTML='<div class="empty"><p><strong>No resources match that search.</strong></p><p>Try a different program, or clear the search box.</p></div>';return}
+  out.innerHTML='<table class="data"><thead><tr><th>Resource</th><th>Program</th><th>Type</th><th>Format</th><th></th></tr></thead><tbody>'+
+    list.map(function(r){return "<tr><td><strong>"+esc(r.t)+"</strong></td><td>"+(r.prog==="all"?"All":PROGRAMS[r.prog].name)+
+      "</td><td>"+r.type+"</td><td>"+r.fmt+'</td><td><a class="btn ghost sm" href="#" data-dl="'+esc(r.t)+'">Download</a></td></tr>'}).join("")+
+    '</tbody></table><p style="margin-top:16px;font-size:14px;color:#8C8C9C">'+list.length+" of "+RESOURCES.length+" resources</p>";
+}
+
+VIEWS["/resources/links"]=function(){
+  return pagehead("Partner Organizations","The agencies that develop the curricula, fund the training, and set the certification standards.","Resources / Links")+
+  '<section class="band"><div class="wrap">'+
+    '<div class="grid g2">'+LINKS.map(function(l){return '<div class="card"><h3>'+esc(l.t)+"</h3><p>"+esc(l.d)+"</p></div>"}).join("")+
+  "</div></div></section>";
+};
+
+VIEWS["/find-a-dre"]=function(){
+  return pagehead("Find A Certified DRE","Look up a drug recognition expert by county, agency or certification number and confirm current certification status.","Find a DRE")+
+  '<section class="band tint"><div class="wrap">'+
+    '<div class="filterbar"><div class="row">'+
+      '<div class="field" style="flex:1;min-width:220px"><label for="dre-q">Name, agency or certification number</label><input type="text" id="dre-q" placeholder="Search..." style="width:100%"></div>'+
+      '<div class="field"><label for="dre-county">County</label><select id="dre-county"><option value="">All counties</option>'+
+        ["Bexar","El Paso","Harris","Lubbock","Nueces","Smith","Tarrant","Travis"].map(function(c){return "<option>"+c+"</option>"}).join("")+"</select></div>"+
+      '<div class="field"><label for="dre-status">Status</label><select id="dre-status"><option value="">Any status</option><option>Current</option><option>Inactive</option></select></div>'+
+    "</div></div><div id=\"dre-out\"></div>"+
+    '<div style="margin-top:30px;background:#fff;border:1px solid var(--line);padding:26px"><h3>Not Finding Someone?</h3>'+
+    "<p>Certification records are maintained by the state coordinator. If you expected a result and did not get one, contact Carlos Champion, Texas DRE State Coordinator, at (512) 279-7176.</p>"+
+    '<a class="btn ghost sm" href="#/contact">Contact The Coordinator</a></div></div></section>';
+};
+var DRES = [
+  {name:"Illustrative record 1", agency:"Austin Police Department",       county:"Travis",  cert:"TX-DRE-1042", status:"Current",  since:"2019"},
+  {name:"Illustrative record 2", agency:"Houston Police Department",      county:"Harris",  cert:"TX-DRE-1188", status:"Current",  since:"2021"},
+  {name:"Illustrative record 3", agency:"Bexar County Sheriff's Office",  county:"Bexar",   cert:"TX-DRE-0977", status:"Current",  since:"2017"},
+  {name:"Illustrative record 4", agency:"Lubbock Police Department",      county:"Lubbock", cert:"TX-DRE-1230", status:"Current",  since:"2022"},
+  {name:"Illustrative record 5", agency:"El Paso Police Department",      county:"El Paso", cert:"TX-DRE-1101", status:"Current",  since:"2020"},
+  {name:"Illustrative record 6", agency:"Tyler Police Department",        county:"Smith",   cert:"TX-DRE-0899", status:"Inactive", since:"2015"},
+  {name:"Illustrative record 7", agency:"Texas DPS \u2014 Region 3",      county:"Tarrant", cert:"TX-DRE-1275", status:"Current",  since:"2023"},
+  {name:"Illustrative record 8", agency:"Nueces County Sheriff's Office", county:"Nueces",  cert:"TX-DRE-1019", status:"Current",  since:"2018"}
+];
+function renderDres(){
+  var out=document.getElementById("dre-out");if(!out)return;
+  var q=document.getElementById("dre-q").value.toLowerCase(),c=document.getElementById("dre-county").value,s=document.getElementById("dre-status").value;
+  var list=DRES.filter(function(x){var hay=(x.name+" "+x.agency+" "+x.cert+" "+x.county).toLowerCase();
+    return (!q||hay.indexOf(q)>-1)&&(!c||x.county===c)&&(!s||x.status===s)});
+  if(!list.length){out.innerHTML='<div class="empty"><p><strong>No match found.</strong></p><p>Check the spelling of the agency name, or search by certification number instead.</p></div>';return}
+  out.innerHTML='<table class="data"><thead><tr><th>Name</th><th>Agency</th><th>County</th><th>Certification</th><th>Status</th><th>Certified since</th></tr></thead><tbody>'+
+    list.map(function(x){return "<tr><td><strong>"+esc(x.name)+"</strong></td><td>"+esc(x.agency)+"</td><td>"+esc(x.county)+
+      '</td><td style="font-family:ui-monospace,monospace;font-size:14px">'+x.cert+'</td><td><span class="tag'+(x.status==="Current"?"":" tanned")+'">'+x.status+"</span></td><td>"+x.since+"</td></tr>"}).join("")+
+    '</tbody></table><p style="margin-top:16px;font-size:14px;color:#8C8C9C">'+list.length+" of "+DRES.length+" illustrative records</p>";
+}
+
+VIEWS["/instructors"]=function(){
+  var cards=STAFF.map(function(s){
+    var tags=s.progs.map(function(p){return '<span class="tag" style="border-color:'+PROGRAMS[p].color+";color:"+PROGRAMS[p].color+'">'+PROGRAMS[p].name+"</span>"}).join(" ");
+    return '<div class="person">'+avatarHtml(s)+
+      "<div><h3>"+esc(s.n)+(s.verify?' <span class="verify">verify photo</span>':"")+'</h3><div class="role">'+esc(s.r)+'</div><div style="margin-top:8px">'+tags+"</div>"+
+      (s.bio?'<div class="meta">'+esc(s.bio)+"</div>":"")+
+      '<div class="meta"><a href="tel:'+s.ph.replace(/[^0-9]/g,"")+'">'+s.ph+'</a> &nbsp;&middot;&nbsp; <a href="mailto:'+s.em+'">'+s.em+"</a></div></div></div>";
+  }).join("");
+  return pagehead("Instructors And Program Staff","The coordinators and staff instructors who run all five programs, in one directory.","Instructors")+
+  '<section class="band"><div class="wrap">'+
+    '<div class="sec-head"><div class="eyebrow">Program Staff</div><h2>Who Runs Each Program</h2>'+
+    "<p>Tags show which programs each person supports. Several instructors teach across programs, since ARIDE is taught by DRE instructors and DITEP instructors are all DREs.</p></div>"+
+    '<div class="grid g2">'+cards+"</div>"+
+    '<p style="margin-top:34px"><a href="#/about/memorial">In memoriam</a></p></div></section>'+
+  '<section class="band dark"><div class="wrap"><div class="grid g2" style="gap:48px">'+
+    '<div><div class="eyebrow">Teach For Us</div><h2>Become An Instructor</h2><p>Applications for FRIDAY and DITEP instructor positions are accepted for the coming fiscal year, which begins October 1.</p><a class="btn" href="#/instructors/become">See The Criteria</a></div>'+
+    '<div><div class="eyebrow">Already Teaching?</div><h2>Instructor Resources</h2><p>Curriculum materials, registration forms, and course reporting documents.</p><a class="btn onnavy" href="#/resources">Open Resource Library</a></div>'+
+  "</div></div></section>";
+};
+
+VIEWS["/instructors/become"]=function(){
+  return pagehead("Become An Instructor","Requirements for FRIDAY and DITEP instructor positions, and how SFST instructor certification works.","Instructors / Become an instructor")+
+  '<section class="band"><div class="wrap"><div class="prose">'+
+    '<div class="callout"><p><strong>Applications run on the fiscal year.</strong> Submit for the following year before it begins on October 1.</p></div>'+
+    "<h2>FRIDAY Instructor</h2><p>Applicants need DWI enforcement experience. Applications are scored on the following criteria:</p><ul>"+
+      ["Successful completion of an 8-hour FRIDAY class",
+       "Completion of an SFST refresher update within the last two years",
+       "Level of TCOLE certification",
+       "Instructor's certificate",
+       "A demonstrated interest in underage drinking prevention",
+       "Knowledge of Word and PowerPoint",
+       "Proven speaking ability",
+       "Positive role model within the agency and community",
+       "Geographical location",
+       "Commissioned by a Texas agency"].map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul>"+
+    "<h2>DITEP Instructor</h2><p>Open to a current DRE instructor, a current DRE who is an SFST instructor, or a current DRE who is a TCOLE instructor with extensive instructional experience. Submit the following to the lead DITEP and FRIDAY staff instructor:</p>"+
+      "<ul><li>Curriculum vitae</li><li>List of references with contact emails and phone numbers</li></ul>"+
+      "<p>Additional criteria: be in good standing with your department, have knowledge and experience with Word and PowerPoint, and have extensive instructional experience. All applicants must be approved by the DECP state coordinator.</p>"+
+    "<h2>SFST Instructor</h2><p>The SFST instructor path is a TCOLE certification rather than an application to us. Under rule 221.33 it requires completion of the NHTSA SFST Practitioner course, three years of experience as an SFST practitioner, a current TCOLE instructor license, completion of the approved SFST Instructor course, an instructor update course, and demonstrated proficiency before a certified SFST instructor or NHTSA representative. The program offers a free 50-hour SFST Instructor course to TCOLE-certified instructors who are licensed Texas peace officers.</p>"+
+    '<p><a class="btn" href="#/contact">Ask About Applying</a> <a class="btn ghost" href="#/programs/sfst">SFST Instructor Course</a></p>'+
+  "</div></div></section>";
+};
+
+VIEWS["/contact"]=function(){
+  var rows=STAFF.filter(function(s){return s.bio||s.progs.length>1}).map(function(s){
+    return "<tr><td><strong>"+esc(s.n)+"</strong><br><span style=\"font-size:13px;color:#7A7E88\">"+esc(s.r)+"</span></td>"+
+      "<td>"+s.progs.map(function(p){return PROGRAMS[p].name}).join(", ")+'</td><td><a href="tel:'+s.ph.replace(/[^0-9]/g,"")+'">'+s.ph+'</a></td><td><a href="mailto:'+s.em+'">'+s.em+"</a></td></tr>";
+  }).join("");
+  return pagehead("Contact","One contact page for all five programs, with a direct line to the coordinator who can actually answer.","Contact")+
+  '<section class="band"><div class="wrap">'+
+    '<div class="grid g2" style="gap:44px;align-items:start"><div>'+
+    '<h2 style="font-size:32px">Send A Message</h2>'+
+    '<form class="mock" data-mock="Contact"><div class="fgrid">'+
+        '<div class="fld wide"><label for="c-name">Full name <span class="req">*</span></label><input type="text" id="c-name" required></div>'+
+        '<div class="fld"><label for="c-email">Email <span class="req">*</span></label><input type="email" id="c-email" required></div>'+
+        '<div class="fld"><label for="c-phone">Phone</label><input type="tel" id="c-phone"></div>'+
+        '<div class="fld"><label for="c-rank">Rank</label><input type="text" id="c-rank"></div>'+
+        '<div class="fld"><label for="c-badge">Badge number</label><input type="text" id="c-badge"></div>'+
+        '<div class="fld wide"><label for="c-dept">Department or district</label><input type="text" id="c-dept"></div>'+
+        '<div class="fld wide"><label for="c-topic">What is this about? <span class="req">*</span></label><select id="c-topic" required>'+
+          '<option value="">Choose a topic</option><option>Registering for a course</option><option>Requesting a class at my facility</option>'+
+          "<option>SFST proficiency or TCLEDDS documentation</option><option>DRE certification or recertification</option>"+
+          "<option>Becoming an instructor</option><option>TCOLE credit or records</option><option>Finding a DRE</option><option>Something else</option></select></div>"+
+        '<div class="fld wide"><label for="c-msg">Message <span class="req">*</span></label><textarea id="c-msg" required></textarea></div>'+
+      "</div>"+
+      '<div class="formfoot"><button class="btn" type="submit">Send Message</button><span class="note">Prototype form. Nothing is submitted or stored.</span></div></form></div>'+
+    '<div><h2 style="font-size:32px">Reach Us</h2><div class="card">'+
+      "<h3>Main Office</h3><p>"+ORG.addr1+"<br>"+ORG.addr2+"</p>"+
+      "<h3 style=\"margin-top:22px\">SFST, DITEP And FRIDAY</h3><p><a href=\"tel:8008482088\">"+ORG.sfstPhone+'</a><br><a href="mailto:'+ORG.sfstEmail+'">'+ORG.sfstEmail+"</a></p>"+
+      "<h3 style=\"margin-top:22px\">DRE And ARIDE</h3><p style=\"margin:0\"><a href=\"tel:5128772688\">"+ORG.drePhone+'</a><br><a href="mailto:'+ORG.dreEmail+'">'+ORG.dreEmail+"</a></p></div>"+
+      '<div class="empty" style="margin-top:26px;padding:70px 20px">Map embed placeholder</div>'+
+      '<p style="margin-top:20px;font-size:14px">Two phone numbers and two inboxes are a legacy of the separate sites. Consolidating to one main number and one inbox with routing is worth considering.</p></div></div>'+
+    '<h2 style="margin-top:56px;font-size:32px">Program Contacts</h2>'+
+    '<div style="overflow-x:auto"><table class="data"><thead><tr><th>Name</th><th>Programs</th><th>Phone</th><th>Email</th></tr></thead><tbody>'+rows+"</tbody></table></div>"+
+    '<p style="margin-top:20px"><a href="#/instructors">See all program staff and instructors</a></p></div></section>';
+};
+
+VIEWS["/sitemap"]=function(){
+  var tree={
+    "About":["Mission and overview","Funding and partners","Statewide reach","In memoriam"],
+    "Programs":["All programs (hub)","SFST","ARIDE","DRE","DITEP","FRIDAY"],
+    "Training":["Course calendar","Filtered views by program","Course detail pages (generated)","Request a class"],
+    "Resources":["Resource library","Browse by program","Partner organizations"],
+    "Instructors":["Program staff directory","Become an instructor","Instructor resources"],
+    "Contact":["Send a message","Program contacts","Find a DRE"]
+  };
+  var cols="";for(var k in tree){cols+='<div class="card"><h3>'+k+'</h3><ul style="padding-left:18px;margin:0">'+
+    tree[k].map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul></div>"}
+  return pagehead("Sitemap","The consolidated structure, replacing 22 top-level pages across three domains.","Sitemap")+
+  '<section class="band"><div class="wrap"><div class="grid g3">'+cols+"</div></div></section>";
+};
+
+function stub(title,crumb,body){
+  return pagehead(title,"",crumb)+'<section class="band"><div class="wrap"><div class="prose">'+
+    "<h2>"+title+"</h2><p>"+(body||"Content for this page comes from the legacy sites during migration.")+'</p><p><a href="#/">Back to home</a></p></div></div></section>';
+}
+VIEWS["/about/news"]=function(){return stub("News And Updates","About / News","Placeholder. This section is included so the structure can be reviewed end to end.")};
+VIEWS["/accessibility"]=function(){return stub("Accessibility Statement","Accessibility","Placeholder. Final accessibility statement to be supplied before launch.")};
+VIEWS["/privacy"]=function(){return stub("Privacy Policy","Privacy","Placeholder. Final privacy policy to be supplied before launch.")};
+
+function parseHash(){
+  var h=location.hash.replace(/^#/,"")||"/",qi=h.indexOf("?"),q={};
+  if(qi>-1){h.slice(qi+1).split("&").forEach(function(p){var kv=p.split("=");q[kv[0]]=decodeURIComponent(kv[1]||"")});h=h.slice(0,qi)}
+  if(h.length>1&&h.charAt(h.length-1)==="/")h=h.slice(0,-1);
+  return {path:h,q:q};
+}
+function render(){
+  var r=parseHash(),view=VIEWS[r.path];
+  if(r.path==="/training"&&r.q.prog&&PROGRAMS[r.q.prog])CAL.prog=r.q.prog;
+  document.getElementById("main").innerHTML=view?view():pagehead("Page Not Found","That page does not exist in the prototype.","Not found")+
+    '<section class="band"><div class="wrap"><div class="empty"><p><strong>Nothing here.</strong></p><p>Try the <a href="#/training">course calendar</a> or the <a href="#/programs">programs overview</a>.</p></div></div></section>';
+  document.querySelectorAll("nav.main > ul > li > a").forEach(function(a){
+    var href=a.getAttribute("href").replace("#","");
+    a.setAttribute("aria-current",(href===r.path||(href!=="/"&&href!=="/find-a-dre"&&r.path.indexOf(href)===0))?"true":"false");
+  });
+  document.getElementById("mainnav").classList.remove("open");
+  document.getElementById("navtoggle").setAttribute("aria-expanded","false");
+  if(r.path==="/resources")renderResources();
+  if(r.path==="/find-a-dre")renderDres();
+  document.querySelectorAll("#main .avatar img").forEach(function(im){
+    im.addEventListener("error",function(){im.parentNode.textContent=im.getAttribute("data-ini")});
+  });
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",render);
+document.getElementById("navtoggle").addEventListener("click",function(){
+  var n=document.getElementById("mainnav"),o=n.classList.toggle("open");
+  this.setAttribute("aria-expanded",o?"true":"false");
+});
+var noHover=window.matchMedia&&window.matchMedia("(hover: none)").matches;
+document.querySelectorAll("nav.main li.has-sub > a").forEach(function(a){
+  a.setAttribute("aria-haspopup","true");a.setAttribute("aria-expanded","false");
+  a.addEventListener("click",function(ev){
+    if(!noHover||window.innerWidth<=820)return;
+    var li=a.parentNode,wasOpen=li.classList.contains("open");
+    document.querySelectorAll("nav.main li.has-sub.open").forEach(function(o){
+      o.classList.remove("open");o.querySelector("a").setAttribute("aria-expanded","false");});
+    if(!wasOpen){ev.preventDefault();li.classList.add("open");a.setAttribute("aria-expanded","true");}
+  });
+});
+function closeSubs(){document.querySelectorAll("nav.main li.has-sub.open").forEach(function(o){
+  o.classList.remove("open");o.querySelector("a").setAttribute("aria-expanded","false");})}
+
+/* Clicking a link inside an open panel navigates, but the pointer is still
+   inside the parent item, so :hover (and the focus left on the clicked link
+   via :focus-within) would keep the panel open. Mark the item suppressed and
+   release it once the pointer actually leaves. */
+function suppressPanel(li){
+  if(!li)return;
+  li.classList.remove("open");
+  var pa=li.querySelector("a");
+  if(pa)pa.setAttribute("aria-expanded","false");
+  if(document.activeElement&&li.contains(document.activeElement))document.activeElement.blur();
+  if(window.innerWidth<=820)return;   /* mobile panels are static, nothing to suppress */
+  li.classList.add("suppressed");
+  var release=function(){li.classList.remove("suppressed");li.removeEventListener("mouseleave",release)};
+  li.addEventListener("mouseleave",release);
+}
+document.getElementById("mainnav").addEventListener("click",function(ev){
+  var a=ev.target.closest&&ev.target.closest("a[href]");
+  if(!a)return;
+  var li=a.closest("li.has-sub");
+  if(!li)return;
+  /* A tap on the parent's own link is the touch toggle that just opened this
+     panel, so leave it open. Any link inside the panel closes it. */
+  if(a.parentNode===li&&li.classList.contains("open"))return;
+  suppressPanel(li);
+});
+document.getElementById("mainnav").addEventListener("mouseleave",function(){
+  document.querySelectorAll("nav.main li.has-sub.suppressed").forEach(function(o){o.classList.remove("suppressed")});
+});
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+document.getElementById("modal-close").addEventListener("click",closeModal);
+document.getElementById("modal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal();closeSubs()}});
+function openEvent(id){
+  var e=EVENTS.filter(function(x){return x.id===+id})[0];if(!e)return;
+  var p=PROGRAMS[e.prog];
+  document.getElementById("modal-title").textContent=e.city+" \u2014 "+p.name;
+  document.getElementById("modal-body").innerHTML=
+    '<span class="tag" style="border-color:'+p.color+";color:"+p.color+'">'+p.name+'</span> <span class="seats '+seatClass(e)+'" style="margin-left:10px">'+seatText(e)+"</span>"+
+    '<div class="infogrid" style="grid-template-columns:repeat(2,1fr);margin-top:18px">'+
+      "<div><h4>Course</h4><p>"+esc(e.type)+"</p></div>"+
+      "<div><h4>Dates</h4><p>"+fmtRange(e)+"</p></div>"+
+      "<div><h4>Host</h4><p>"+esc(e.host)+"</p></div>"+
+      "<div><h4>Region</h4><p>"+esc(e.region)+"</p></div></div>"+
+    '<p style="margin-top:18px">'+esc(p.tagline)+"</p>"+
+    '<div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#/training/course">'+(e.seats===0?"Join Waitlist":"Details And Register")+
+    '</a><a class="btn ghost" href="#/programs/'+e.prog+'">About '+p.name+"</a></div>";
+  document.getElementById("modal").classList.add("open");
+  document.getElementById("modal-close").focus();
+}
+function refreshCal(){var b=document.getElementById("calbody");if(b)b.innerHTML=(CAL.view==="month"?monthGrid():listView())}
+document.addEventListener("click",function(ev){
+  var t=ev.target;
+  if(!(t.closest&&t.closest("nav.main li.has-sub")))closeSubs();
+  var pill=t.closest?t.closest("[data-ev]"):null;
+  if(pill){openEvent(pill.getAttribute("data-ev"));return}
+  var chip=t.closest?t.closest("[data-chip]"):null;
+  if(chip){CAL.prog=chip.getAttribute("data-chip");
+    document.querySelectorAll("[data-chip]").forEach(function(c){c.setAttribute("aria-pressed",c===chip?"true":"false")});
+    var sel=document.getElementById("f-prog");if(sel)sel.value=CAL.prog;refreshCal();return}
+  if(t.id==="calprev"){CAL.m--;if(CAL.m<0){CAL.m=11;CAL.y--}refreshCal();return}
+  if(t.id==="calnext"){CAL.m++;if(CAL.m>11){CAL.m=0;CAL.y++}refreshCal();return}
+  if(t.id==="caltoday"){CAL.y=2026;CAL.m=6;refreshCal();return}
+  if(t.id==="v-month"||t.id==="v-list"){
+    CAL.view=(t.id==="v-month")?"month":"list";
+    document.getElementById("v-month").setAttribute("aria-pressed",String(CAL.view==="month"));
+    document.getElementById("v-list").setAttribute("aria-pressed",String(CAL.view==="list"));
+    refreshCal();return}
+  var dl=t.closest?t.closest("[data-dl]"):null;
+  if(dl){ev.preventDefault();toast('Prototype only \u2014 "'+dl.getAttribute("data-dl")+"\" is not a real file yet.");return}
+});
+document.addEventListener("change",function(e){
+  if(e.target.id==="f-prog"){CAL.prog=e.target.value;
+    document.querySelectorAll("[data-chip]").forEach(function(c){c.setAttribute("aria-pressed",String(c.getAttribute("data-chip")===CAL.prog))});refreshCal()}
+  if(e.target.id==="f-region"){CAL.region=e.target.value;refreshCal()}
+  if(e.target.id==="rs-prog"||e.target.id==="rs-type")renderResources();
+  if(e.target.id==="dre-county"||e.target.id==="dre-status")renderDres();
+});
+document.addEventListener("input",function(e){
+  if(e.target.id==="rs-q")renderResources();
+  if(e.target.id==="dre-q")renderDres();
+  if(e.target.id==="f-q"){
+    var q=e.target.value.toLowerCase(),b=document.getElementById("calbody");if(!b)return;
+    var evs=filtered().filter(function(x){return !q||(x.city+" "+x.host).toLowerCase().indexOf(q)>-1});
+    b.innerHTML=evs.length?'<div class="evlist">'+evs.map(evRow).join("")+"</div>":
+      '<div class="empty"><p><strong>No courses match &ldquo;'+esc(e.target.value)+'&rdquo;.</strong></p><p>Clear the search to see the full calendar.</p></div>';
+    document.getElementById("v-list").setAttribute("aria-pressed","true");
+    document.getElementById("v-month").setAttribute("aria-pressed","false");
+    CAL.view="list";
+  }
+});
+document.addEventListener("submit",function(e){
+  if(e.target.matches("form.mock")){e.preventDefault();
+    toast(e.target.getAttribute("data-mock")+" captured in the prototype only \u2014 no data was submitted or stored.");}
+});
+if(!location.hash)location.hash="#/";
+render();
+</script>
+</body>
+</html>
